@@ -199,6 +199,23 @@ describe('<FormRow /> RUM action names', () => {
     expect(inputNames(container, selector)).toEqual([expected]);
   });
 
+  // Select names an unlabeled input itself; the FormRow name must still win over that default.
+  it('keeps the derived name on a Select row that has a placeholder', () => {
+    const { container } = renderDom(
+      <FormRow label="Vendor" type={Select} placeholder="Choose a vendor" options={[]} />
+    );
+
+    expect(inputNames(container, '.Select-input input')).toEqual(['Vendor field opens options']);
+  });
+
+  it('leaves a Select row with a non-string label to the Select default', () => {
+    const { container } = renderDom(
+      <FormRow label={<span>Leslie Knope</span>} type={Select} options={[]} />
+    );
+
+    expect(inputNames(container, '.Select-input input')).toEqual(['Select field opens options']);
+  });
+
   it('does not derive a name from a non-string label', () => {
     const { container } = renderDom(<FormRow label={<span>Leslie Knope</span>} />);
 
