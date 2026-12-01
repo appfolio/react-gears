@@ -5,7 +5,7 @@ import Close from '../Button/Close';
 import SelectArrow from './SelectArrow';
 import SelectMultiValue from './SelectMultiValue';
 import Option from './SelectOption.js';
-import SelectSingleValue from './SelectSingleValue';
+import singleValueWithActionName from './SelectSingleValue';
 
 const getSelectArrow = (isOpen, arrowRenderer) => (
   <SelectArrow isOpen={isOpen} render={arrowRenderer} />
@@ -66,19 +66,18 @@ const Select = ({
     SelectElement = ReactSelect.Creatable;
   }
   const classNames = classnames(className, { 'select-async': props.loadOptions });
+  const resolvedActionName =
+    inputProps?.['data-dd-action-name'] ?? actionName ?? defaultActionName(props.placeholder);
   const valueComponentRenderer =
-    valueComponent || (props.multi ? SelectMultiValue : SelectSingleValue);
+    valueComponent ||
+    (props.multi ? SelectMultiValue : singleValueWithActionName(resolvedActionName));
 
   return (
     <SelectElement
       arrowRenderer={({ isOpen }) => getSelectArrow(isOpen, arrowRenderer)}
       className={classNames}
       clearRenderer={getCloseButton}
-      inputProps={{
-        name: props.name,
-        'data-dd-action-name': actionName ?? defaultActionName(props.placeholder),
-        ...inputProps,
-      }}
+      inputProps={{ name: props.name, ...inputProps, 'data-dd-action-name': resolvedActionName }}
       optionComponent={Option}
       valueComponent={valueComponentRenderer}
       {...props}

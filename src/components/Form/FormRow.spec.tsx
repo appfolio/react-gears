@@ -208,6 +208,34 @@ describe('<FormRow /> RUM action names', () => {
     expect(inputNames(container, '.Select-input input')).toEqual(['Vendor field opens options']);
   });
 
+  it('gives a labeled Select row one name on the input and the selected value', () => {
+    const { container } = renderDom(
+      <FormRow
+        label="Vendor"
+        type={Select}
+        options={[{ label: 'Leslie Knope', value: 1 }]}
+        value={1}
+      />
+    );
+
+    expect(inputNames(container, '.Select-input input, .Select-value')).toEqual([
+      'Vendor field opens options',
+      'Vendor field opens options',
+    ]);
+    expect(inputNames(container, '.Select-value-label')).toEqual(['Vendor field opens options']);
+  });
+
+  it('gives an unlabeled Select row the Select default on the input and the selected value', () => {
+    const { container } = renderDom(
+      <FormRow type={Select} options={[{ label: 'Leslie Knope', value: 1 }]} value={1} />
+    );
+
+    expect(inputNames(container, '.Select-input input, .Select-value')).toEqual([
+      'Select field opens options',
+      'Select field opens options',
+    ]);
+  });
+
   it('leaves a Select row with a non-string label to the Select default', () => {
     const { container } = renderDom(
       <FormRow label={<span>Leslie Knope</span>} type={Select} options={[]} />

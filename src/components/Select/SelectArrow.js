@@ -7,12 +7,22 @@ import Icon from '../Icon/Icon';
   Remove if/when we upgrade react-select.
 */
 
+// react-select-plus renders the arrow zone span without a title or a way to add attributes, so a
+// click on its padding would be named by the field's text (chip labels). Name it from inside.
+const nameArrowZone = (icon) => {
+  icon?.parentElement?.setAttribute('data-dd-action-name', 'Toggle options menu');
+};
+
 const SelectArrow = ({ isOpen, render }) => (
   <>
     {render ? (
       render()
     ) : (
-      <Icon data-dd-action-name="Toggle options menu" name={`caret-${isOpen ? 'up' : 'down'}`} />
+      <Icon
+        data-dd-action-name="Toggle options menu"
+        name={`caret-${isOpen ? 'up' : 'down'}`}
+        ref={nameArrowZone}
+      />
     )}
     <style jsx global>
       {`

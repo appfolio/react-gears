@@ -227,6 +227,33 @@ describe('<Select /> RUM action names', () => {
     expectNoNameContains(['Leslie Knope', '123 Main St', 'Ann Perkins'], container);
   });
 
+  // Clicking the single value does what clicking the input does, so both carry one name.
+  it.each([
+    [{}, 'Select field opens options'],
+    [{ placeholder: 'Vendor' }, 'Vendor field opens options'],
+    [{ 'data-dd-action-name': 'Payee field opens options' }, 'Payee field opens options'],
+    [
+      { inputProps: { 'data-dd-action-name': 'Owner field opens options' } },
+      'Owner field opens options',
+    ],
+  ])('gives the single value and the input the same name for %p', (extraProps, expected) => {
+    const { container } = render(<Select options={CUSTOMER_OPTIONS} value={1} {...extraProps} />);
+
+    expect(actionNameFor(container.querySelector('.Select-value'))).toBe(expected);
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(expected);
+    expectNoNameContains(['Leslie Knope'], container);
+  });
+
+  // The arrow zone has no title, so a click on it fell back to the field's text (chip labels).
+  it('names the arrow zone around the arrow icon', () => {
+    const { container } = render(<Select multi options={CUSTOMER_OPTIONS} value={[1, 2]} />);
+
+    expect(actionNameFor(container.querySelector('.Select-arrow-zone'))).toBe(
+      'Toggle options menu'
+    );
+    expectNoNameContains(['Leslie Knope', '123 Main St'], container);
+  });
+
   it('still uses a caller-supplied valueComponent for the single value', () => {
     const Custom = ({ children }) => <div className="custom-value">{children}</div>;
     const { container } = render(
