@@ -214,6 +214,53 @@ describe('<Select /> RUM action names', () => {
     expectNoNameContains(['Leslie Knope', '123 Main St', 'Ann Perkins'], container);
   });
 
+  // The single value shows the selected option's label, which is customer data.
+  it('names the single value display, never by the selected label', () => {
+    const { container } = render(<Select options={CUSTOMER_OPTIONS} value={1} />);
+
+    expect(actionNameFor(container.querySelector('.Select-value'))).toBe(
+      'Select field opens options'
+    );
+    expect(actionNameFor(container.querySelector('.Select-value-label'))).toBe(
+      'Select field opens options'
+    );
+    expectNoNameContains(['Leslie Knope', '123 Main St', 'Ann Perkins'], container);
+  });
+
+  it('still uses a caller-supplied valueComponent for the single value', () => {
+    const Custom = ({ children }) => <div className="custom-value">{children}</div>;
+    const { container } = render(
+      <Select options={CUSTOMER_OPTIONS} value={1} valueComponent={Custom} />
+    );
+
+    expect(container.querySelector('.custom-value')).not.toBe(null);
+    expect(container.querySelector('.Select-value')).toBe(null);
+  });
+
+  // Without a label the input's fallback text is the selected values, so it always gets a name.
+  it.each([
+    [undefined, 'Select field opens options'],
+    ['Select...', 'Select field opens options'],
+    ['Vendor', 'Vendor field opens options'],
+    ['Choose a vendor...', 'Choose a vendor field opens options'],
+    [<span key="p">Vendor</span>, 'Select field opens options'],
+    ['Choose the vendor who will be paid for this bill', 'Select field opens options'],
+  ])('names the input from placeholder %p as "%s"', (placeholder, expected) => {
+    const { container } = render(
+      <Select options={CUSTOMER_OPTIONS} value={1} placeholder={placeholder} />
+    );
+
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(expected);
+  });
+
+  it('names the input of a non-searchable Select', () => {
+    const { container } = render(<Select options={CUSTOMER_OPTIONS} searchable={false} />);
+
+    expect(actionNameFor(container.querySelector('.Select-input'))).toBe(
+      'Select field opens options'
+    );
+  });
+
   // react-select-plus drops unknown props, so the name has to travel through inputProps.
   it('puts a caller-supplied name on the input, and inputProps wins over it', () => {
     const { container, rerender } = render(
