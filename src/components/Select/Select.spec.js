@@ -4,6 +4,7 @@ import { shallow, mount } from 'enzyme';
 import React from 'react';
 import ReactSelect from 'react-select-plus';
 import sinon from 'sinon';
+import { actionNameFor, expectNoNameContains } from '../../tooling/actionNames';
 import Select from './Select';
 
 const OPTIONS = [
@@ -159,5 +160,78 @@ describe('<Select />', () => {
   it('should pass inputProps name prop', () => {
     const component = mount(<Select inputProps={{ name: 'Gonzo' }} />);
     assert(component.find('input[name="Gonzo"]').exists());
+  });
+});
+
+describe('<Select /> RUM action names', () => {
+  afterEach(cleanup);
+
+  // Option labels are customer data (tenant and property names).
+  const CUSTOMER_OPTIONS = [
+    { label: 'Leslie Knope', value: 1 },
+    { label: '123 Main St', value: 2 },
+    { label: 'Ann Perkins', value: 3, disabled: true },
+  ];
+
+  async function openMenu(container) {
+    fireEvent.mouseDown(container.querySelector('.Select-control'));
+    await findByText(container, 'Ann Perkins');
+  }
+
+  it('names options, the remove icon, the arrow and the clear button', async () => {
+    const { container } = render(<Select multi options={CUSTOMER_OPTIONS} value={[1, 2]} />);
+    await openMenu(container);
+
+    const options = Array.from(container.querySelectorAll('.Select-option'));
+    expect(options).toHaveLength(1);
+    options.forEach((option) => expect(actionNameFor(option)).toBe('Select option'));
+    const removes = Array.from(
+      container.querySelectorAll('.Select-multi-value-wrapper i[role="button"]')
+    );
+    expect(removes).toHaveLength(2);
+    removes.forEach((remove) => expect(actionNameFor(remove)).toBe('Remove selection'));
+    expect(actionNameFor(container.querySelector('.Select-arrow-zone i'))).toBe(
+      'Toggle options menu'
+    );
+    expect(actionNameFor(container.querySelector('.Select-clear-zone button'))).toBe(
+      'Clear selection'
+    );
+  });
+
+  it('names disabled options too, since their text is customer data', async () => {
+    const { container } = render(<Select options={CUSTOMER_OPTIONS} />);
+    await openMenu(container);
+
+    const options = Array.from(container.querySelectorAll('.Select-option'));
+    expect(options).toHaveLength(3);
+    options.forEach((option) => expect(actionNameFor(option)).toBe('Select option'));
+  });
+
+  it('never uses an option label as a name', async () => {
+    const { container } = render(<Select multi options={CUSTOMER_OPTIONS} value={[1]} />);
+    await openMenu(container);
+
+    expectNoNameContains(['Leslie Knope', '123 Main St', 'Ann Perkins'], container);
+  });
+
+  // react-select-plus drops unknown props, so the name has to travel through inputProps.
+  it('puts a caller-supplied name on the input, and inputProps wins over it', () => {
+    const { container, rerender } = render(
+      <Select options={CUSTOMER_OPTIONS} data-dd-action-name="Vendor field opens options" />
+    );
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(
+      'Vendor field opens options'
+    );
+
+    rerender(
+      <Select
+        options={CUSTOMER_OPTIONS}
+        data-dd-action-name="Vendor field opens options"
+        inputProps={{ 'data-dd-action-name': 'Payee field opens options' }}
+      />
+    );
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(
+      'Payee field opens options'
+    );
   });
 });

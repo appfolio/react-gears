@@ -1,5 +1,7 @@
+import { render } from '@testing-library/react';
 import { mount } from 'enzyme';
 import React from 'react';
+import { actionNameFor } from '../../tooling/actionNames';
 import CurrencyInput from './CurrencyInput';
 
 describe('<CurrencyInput />', () => {
@@ -132,5 +134,29 @@ describe('<CurrencyInput />', () => {
     const input = component.find('input.yowza');
     expect(input.exists()).toBe(true);
     expect(input.props().ariaLabel).toBe('yowza!');
+  });
+});
+
+describe('<CurrencyInput /> RUM action names', () => {
+  // Clicks on the addon were named "$". Naming the addon also drops "$" from the input's
+  // fallback text.
+  it('names the $ addon, not the input group', () => {
+    const { getByTestId } = render(<CurrencyInput />);
+
+    expect(actionNameFor(getByTestId('react-gears-currencyinput-inputgrouptext'))).toBe(
+      'Currency symbol'
+    );
+    expect(getByTestId('react-gears-currencyinput-inputgroup')).not.toHaveAttribute(
+      'data-dd-action-name'
+    );
+  });
+
+  // A name on the input group would override the input's own (label-derived) name.
+  it('leaves the input unnamed by default and passes a caller-supplied name to it', () => {
+    const { container, rerender } = render(<CurrencyInput />);
+    expect(actionNameFor(container.querySelector('input'))).toBe(null);
+
+    rerender(<CurrencyInput data-dd-action-name="Rent field focuses" />);
+    expect(actionNameFor(container.querySelector('input'))).toBe('Rent field focuses');
   });
 });

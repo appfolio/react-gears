@@ -8,12 +8,19 @@ type ShortcutLinkProps = {
   onClick: (page: number) => void;
   page: number;
   name?: string;
+  actionName?: string;
 };
 
 /**
  * A clickable link to the first/previous/next/last page in the pagination bar
  */
-const ShortcutLink: FC<ShortcutLinkProps> = ({ page, children, disabled, ...props }) => {
+const ShortcutLink: FC<ShortcutLinkProps> = ({
+  page,
+  children,
+  disabled,
+  actionName,
+  ...props
+}) => {
   const onClick = (event: React.MouseEvent) => {
     event.preventDefault();
     props.onClick(page);
@@ -21,7 +28,11 @@ const ShortcutLink: FC<ShortcutLinkProps> = ({ page, children, disabled, ...prop
 
   return (
     <PaginationItem disabled={disabled}>
-      <PaginationLink onClick={onClick} tabIndex={disabled ? -1 : undefined}>
+      <PaginationLink
+        data-dd-action-name={actionName}
+        onClick={onClick}
+        tabIndex={disabled ? -1 : undefined}
+      >
         {children}
       </PaginationLink>
     </PaginationItem>

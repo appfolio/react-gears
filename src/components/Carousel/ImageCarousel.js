@@ -70,6 +70,7 @@ export default class ImageCarousel extends React.Component {
               name="xmark"
               size="2x"
               className="text-white"
+              data-dd-action-name="Close image viewer"
               style={{ position: 'fixed', top: '2rem', right: '2rem', zIndex: 15000 }}
               onClick={toggle}
             />

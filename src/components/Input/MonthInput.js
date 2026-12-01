@@ -252,6 +252,7 @@ export default class MonthInput extends React.Component {
             <InputGroup className={className}>
               <input
                 className="form-control"
+                data-dd-action-name={this.props['data-dd-action-name']}
                 id={id}
                 data-testid="react-gears-monthinput-dropdowntoggle-input"
                 ref={(el) => {
@@ -266,6 +267,7 @@ export default class MonthInput extends React.Component {
                 disabled={disabled}
               />
               <Button
+                data-dd-action-name="Toggle month picker"
                 data-testid="react-gears-monthinput-dropdowntoggle-button"
                 onClick={this.toggle}
                 className="px-2"
@@ -292,6 +294,7 @@ export default class MonthInput extends React.Component {
                   <Button
                     className="p-2 js-prev-year"
                     color="link"
+                    data-dd-action-name="Previous year"
                     data-testid="react-gears-monthinput-dropdownmenu-button-prev-year"
                     onClick={() => this.prevYear()}
                   >
@@ -301,6 +304,7 @@ export default class MonthInput extends React.Component {
                   <Button
                     className="p-2 js-prev-month"
                     color="link"
+                    data-dd-action-name="Previous month"
                     data-testid="react-gears-monthinput-dropdownmenu-button-prev-month"
                     onClick={() => this.prevMonth()}
                   >
@@ -315,6 +319,7 @@ export default class MonthInput extends React.Component {
                   <Button
                     className="js-next-month"
                     color="link"
+                    data-dd-action-name="Next month"
                     data-testid="react-gears-monthinput-dropdownmenu-button-next-month"
                     onClick={() => this.nextMonth()}
                   >
@@ -324,6 +329,7 @@ export default class MonthInput extends React.Component {
                   <Button
                     className="js-next-year"
                     color="link"
+                    data-dd-action-name="Next year"
                     data-testid="react-gears-monthinput-dropdownmenu-button-next-year"
                     onClick={() => this.nextYear()}
                   >
@@ -349,6 +355,7 @@ export default class MonthInput extends React.Component {
               <footer className="text-center pb-2 pt-1">
                 <div>
                   <Button
+                    data-dd-action-name="Pick this month"
                     data-testid="react-gears-monthinput-dropdownmenu-footer-button"
                     onClick={this.today}
                     className="me-2"

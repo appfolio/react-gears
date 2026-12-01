@@ -11,7 +11,12 @@ const getSelectArrow = (isOpen, arrowRenderer) => (
 );
 
 const getCloseButton = () => (
-  <Close className="d-flex" tabIndex={-1} style={{ fontSize: '.5rem' }} />
+  <Close
+    className="d-flex"
+    data-dd-action-name="Clear selection"
+    tabIndex={-1}
+    style={{ fontSize: '.5rem' }}
+  />
 );
 
 const Select = ({
@@ -20,6 +25,7 @@ const Select = ({
   defaultValue,
   inputProps,
   valueComponent,
+  'data-dd-action-name': actionName,
   ...props
 }) => {
   const [value, setValue] = useState(props.value || defaultValue);
@@ -53,7 +59,7 @@ const Select = ({
       arrowRenderer={({ isOpen }) => getSelectArrow(isOpen, arrowRenderer)}
       className={classNames}
       clearRenderer={getCloseButton}
-      inputProps={{ name: props.name, ...inputProps }}
+      inputProps={{ name: props.name, 'data-dd-action-name': actionName, ...inputProps }}
       optionComponent={Option}
       valueComponent={valueComponentRenderer}
       {...props}

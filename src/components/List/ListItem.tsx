@@ -57,6 +57,7 @@ function ListItem<T>({
           <div className="pe-2" style={{ width: '26px' }}>
             <Input
               id={id}
+              data-dd-action-name="Select item"
               type={select}
               checked={selected}
               label={<span className="sr-only">Select {itemId}</span>}
@@ -79,6 +80,7 @@ function ListItem<T>({
         {isExpandable && (
           <Button
             color="link"
+            data-dd-action-name="Toggle item"
             onClick={() => setExpanded(!expanded)}
             style={{
               visibility: ExpandedItem === undefined ? 'hidden' : 'visible',

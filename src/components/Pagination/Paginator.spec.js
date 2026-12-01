@@ -1,7 +1,9 @@
 import assert from 'assert';
+import { render } from '@testing-library/react';
 import { mount } from 'enzyme';
 import React from 'react';
 import sinon from 'sinon';
+import { actionNameFor, clickablesIn } from '../../tooling/actionNames';
 import Paginator from './Paginator';
 
 describe('<Paginator />', () => {
@@ -258,5 +260,27 @@ describe('<Paginator />', () => {
         .simulate('click');
       sinon.assert.calledWith(onClick, 9);
     });
+  });
+});
+
+describe('<Paginator /> RUM action names', () => {
+  // Page links would otherwise be named by their page number ("2", "3"), and the
+  // icon-only shortcuts by nothing at all.
+  it('names each link by where it goes, never by the page number', () => {
+    const { container } = render(
+      <Paginator currentPage={7} totalItems={256} onClick={sinon.stub()} />
+    );
+
+    assert.deepEqual(clickablesIn(container).map(actionNameFor), [
+      'First page',
+      'Previous page',
+      'Go to page',
+      'Go to page',
+      'Go to page',
+      'Go to page',
+      'Go to page',
+      'Next page',
+      'Last page',
+    ]);
   });
 });

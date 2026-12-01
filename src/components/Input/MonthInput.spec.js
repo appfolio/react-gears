@@ -9,6 +9,7 @@ import isToday from 'date-fns/is_today';
 import { mount } from 'enzyme';
 import React from 'react';
 import sinon from 'sinon';
+import { actionNameFor, clickablesIn } from '../../tooling/actionNames';
 import Button from '../Button/Button';
 import MonthInput from './MonthInput';
 
@@ -356,5 +357,41 @@ describe('<MonthInput />', () => {
       fireEvent.blur(input);
       assert.strictEqual(input.getAttribute('value'), 'Dec 2025');
     });
+  });
+});
+
+describe('<MonthInput /> RUM action names', () => {
+  const byTestId = (container, id) => container.querySelector(`[data-testid="${id}"]`);
+
+  it('names the picker controls by what they do', () => {
+    const { container } = render(<MonthInput />);
+    const name = (id) => actionNameFor(byTestId(container, id));
+
+    expect(name('react-gears-monthinput-dropdowntoggle-button')).toBe('Toggle month picker');
+    expect(name('react-gears-monthinput-dropdownmenu-button-prev-year')).toBe('Previous year');
+    expect(name('react-gears-monthinput-dropdownmenu-button-prev-month')).toBe('Previous month');
+    expect(name('react-gears-monthinput-dropdownmenu-button-next-month')).toBe('Next month');
+    expect(name('react-gears-monthinput-dropdownmenu-button-next-year')).toBe('Next year');
+    expect(name('react-gears-monthinput-dropdownmenu-footer-button')).toBe('Pick this month');
+  });
+
+  it('names every clickable except the input, which has no label to name it from', () => {
+    const { container } = render(<MonthInput />);
+    const input = byTestId(container, 'react-gears-monthinput-dropdowntoggle-input');
+
+    expect(actionNameFor(input)).toBe(null);
+    clickablesIn(container)
+      .filter((el) => el !== input)
+      .forEach((el) => expect(actionNameFor(el)).not.toBe(null));
+  });
+
+  // MonthInput does not spread props onto its input, so FormRow needs this passed explicitly.
+  it('puts a caller-supplied name on the input', () => {
+    const { container } = render(
+      <MonthInput data-dd-action-name="Start month field opens calendar" />
+    );
+    const input = byTestId(container, 'react-gears-monthinput-dropdowntoggle-input');
+
+    expect(actionNameFor(input)).toBe('Start month field opens calendar');
   });
 });

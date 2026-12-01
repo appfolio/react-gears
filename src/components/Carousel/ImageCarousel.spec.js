@@ -1,7 +1,9 @@
 import assert from 'assert';
+import { cleanup, render } from '@testing-library/react';
 import { shallow, mount } from 'enzyme';
 import React from 'react';
 import sinon from 'sinon';
+import { actionNameFor, expectNoNameContains } from '../../tooling/actionNames';
 import Icon from '../Icon/Icon';
 import Modal from '../Modal/Modal';
 import ImageCarousel from './ImageCarousel';
@@ -118,5 +120,46 @@ describe('<ImageCarousel />', () => {
     component.update();
     carousel = component.find(UncontrolledCarousel);
     assert.equal(carousel.state('activeIndex'), 0);
+  });
+});
+
+describe('<ImageCarousel /> RUM action names', () => {
+  afterEach(cleanup);
+
+  // Captions and alt text come from customer uploads; the indicators use the caption as aria-label.
+  const items = [
+    { src: 'one.png', altText: '123 Main St', caption: 'Leslie Knope' },
+    { src: 'two.png', altText: '123 Main St', caption: 'Leslie Knope' },
+  ];
+
+  it('names the close icon, the controls and the indicators', () => {
+    render(<ImageCarousel isOpen items={items} />);
+
+    expect(actionNameFor(document.body.querySelector('.fa-xmark'))).toBe('Close image viewer');
+    expect(actionNameFor(document.body.querySelector('.carousel-control-prev'))).toBe(
+      'Previous image'
+    );
+    expect(actionNameFor(document.body.querySelector('.carousel-control-next'))).toBe('Next image');
+    const indicators = Array.from(document.body.querySelectorAll('.carousel-indicators > *'));
+    expect(indicators).toHaveLength(2);
+    indicators.forEach((indicator) => {
+      // The name sits on the indicator list, so it must hold nothing but indicator buttons.
+      expect(indicator.tagName).toBe('BUTTON');
+      expect(actionNameFor(indicator)).toBe('Go to image');
+    });
+  });
+
+  it('never uses captions or alt text as a name', () => {
+    render(<ImageCarousel isOpen items={items} />);
+
+    expectNoNameContains(['Leslie Knope', '123 Main St']);
+  });
+
+  it('does not name the modal or the carousel root, which hold the other controls', () => {
+    render(<ImageCarousel isOpen items={items} />);
+
+    expect(actionNameFor(document.body.querySelector('.modal'))).toBe(null);
+    expect(actionNameFor(document.body.querySelector('.carousel'))).toBe(null);
+    expect(actionNameFor(document.body.querySelector('.carousel-item img'))).toBe(null);
   });
 });

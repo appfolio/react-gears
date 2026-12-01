@@ -19,7 +19,9 @@ const Page: FC<PageProps> = ({ current, page, ...props }) => {
 
   return (
     <PaginationItem active={current}>
-      <PaginationLink onClick={onClick}>{page}</PaginationLink>
+      <PaginationLink data-dd-action-name="Go to page" onClick={onClick}>
+        {page}
+      </PaginationLink>
     </PaginationItem>
   );
 };

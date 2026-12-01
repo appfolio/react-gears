@@ -55,7 +55,11 @@ const FilteredComboboxItems = ({
       {allowCreation && filterValue !== '' && (
         <>
           <DropdownItem divider />
-          <Button color="link" onClick={() => onCreateClick?.(filterValue)}>
+          <Button
+            color="link"
+            data-dd-action-name="Create option"
+            onClick={() => onCreateClick?.(filterValue)}
+          >
             Create {filterValue}
           </Button>
         </>

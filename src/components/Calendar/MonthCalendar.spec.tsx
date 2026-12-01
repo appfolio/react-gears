@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import isSameMonth from 'date-fns/is_same_month';
 import fecha from 'fecha';
 import React from 'react';
+import { actionNameFor, clickablesIn } from '../../tooling/actionNames';
 import MonthCalendar from './MonthCalendar';
 
 describe('<MonthCalendar />', () => {
@@ -107,5 +108,17 @@ describe('<MonthCalendar />', () => {
     userEvent.click(hiddenYear);
 
     expect(selectSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('<MonthCalendar /> RUM action names', () => {
+  // Month and year links would otherwise be named "Nov" or "2026".
+  it('names month links "Pick month" and year links "Pick year"', () => {
+    const { container } = render(<MonthCalendar date={new Date(2026, 10, 30)} />);
+    const names = clickablesIn(container).map(actionNameFor);
+
+    expect(names.filter((name) => name === 'Pick month')).toHaveLength(12);
+    expect(names.filter((name) => name === 'Pick year').length).toBeGreaterThan(0);
+    expect(names.every((name) => name === 'Pick month' || name === 'Pick year')).toBe(true);
   });
 });

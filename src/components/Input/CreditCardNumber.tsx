@@ -103,6 +103,7 @@ const CreditCardNumber: FC<CreditCardNumberProps> = ({
       />
       <InputGroupText
         className="p-0 px-2"
+        data-dd-action-name="Card type icon"
         data-testid="react-gears-creditcardnumber-inputgrouptext"
       >
         <Icon

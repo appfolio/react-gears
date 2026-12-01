@@ -54,6 +54,8 @@ function parseValue(defaultValue, dateFormat, parseDate) {
 }
 
 export default class DateInput extends React.Component {
+  static displayName = 'DateInput';
+
   static defaultProps = {
     className: '',
     dateFormat: 'M/D/YYYY',
@@ -324,6 +326,7 @@ export default class DateInput extends React.Component {
               />
               <Button
                 className="px-2"
+                data-dd-action-name="Toggle date picker"
                 data-testid="react-gears-dateinput-inputgroup-button"
                 disabled={disabled}
                 active={open}
@@ -348,6 +351,7 @@ export default class DateInput extends React.Component {
                   <Button
                     className="js-prev-year"
                     color="link"
+                    data-dd-action-name="Previous year"
                     data-testid="react-gears-dateinput-dropdownmenu-button-prev-year"
                     onClick={() => this.prevYear()}
                   >
@@ -357,6 +361,7 @@ export default class DateInput extends React.Component {
                   <Button
                     className="js-prev-month"
                     color="link"
+                    data-dd-action-name="Previous month"
                     data-testid="react-gears-dateinput-dropdownmenu-button-prev-month"
                     onClick={() => this.prevMonth()}
                   >
@@ -373,6 +378,7 @@ export default class DateInput extends React.Component {
                   <Button
                     className="js-next-month"
                     color="link"
+                    data-dd-action-name="Next month"
                     data-testid="react-gears-dateinput-dropdownmenu-button-next-month"
                     onClick={() => this.nextMonth()}
                   >
@@ -382,6 +388,7 @@ export default class DateInput extends React.Component {
                   <Button
                     className="js-next-year"
                     color="link"
+                    data-dd-action-name="Next year"
                     data-testid="react-gears-dateinput-dropdownmenu-button-next-year"
                     onClick={() => this.nextYear()}
                   >
@@ -409,6 +416,7 @@ export default class DateInput extends React.Component {
                   <Button
                     onClick={this.today}
                     className="me-2"
+                    data-dd-action-name="Pick today"
                     data-testid="react-gears-dateinput-footer-button-today"
                   >
                     Today
@@ -416,6 +424,7 @@ export default class DateInput extends React.Component {
                   <Button
                     onClick={this.clear}
                     className="me-2"
+                    data-dd-action-name="Clear date"
                     data-testid="react-gears-dateinput-footer-button-clear"
                   >
                     Clear

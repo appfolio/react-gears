@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { mount, shallow } from 'enzyme';
 import React from 'react';
 import sinon from 'sinon';
+import { actionNameFor } from '../../tooling/actionNames';
 import Icon from '../Icon/Icon';
 import CreditCardNumber from './CreditCardNumber';
 
@@ -82,5 +83,18 @@ describe('<CreditCardNumber />', () => {
   it('should remain type="text"', () => {
     render(<CreditCardNumber type="wth" />);
     screen.getByRole('textbox', { type: 'text' });
+  });
+});
+
+describe('<CreditCardNumber /> RUM action names', () => {
+  it('names the card icon addon, and passes a caller-supplied name to the input', () => {
+    render(<CreditCardNumber data-dd-action-name="Card number field focuses" />);
+
+    expect(actionNameFor(screen.getByTestId('react-gears-creditcardnumber-inputgrouptext'))).toBe(
+      'Card type icon'
+    );
+    expect(actionNameFor(screen.getByTestId('react-gears-creditcardnumber-input'))).toBe(
+      'Card number field focuses'
+    );
   });
 });

@@ -11,6 +11,7 @@ const ComboboxItem = ({ children, onClick }: ComboboxItemProps) => (
   <DropdownItem
     onClick={onClick}
     className="overflow-hidden text-truncate"
+    data-dd-action-name="Select option"
     data-testid="react-gears-comboboxitem-dropdownitem"
     title={children}
   >
