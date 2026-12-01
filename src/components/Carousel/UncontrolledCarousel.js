@@ -85,6 +85,7 @@ class UncontrolledCarousel extends Component {
       >
         {indicators && (
           <CarouselIndicators
+            data-dd-action-name="Go to image"
             items={items}
             activeIndex={props.activeIndex || activeIndex}
             onClickHandler={goToIndex || this.goToIndex}
@@ -93,6 +94,7 @@ class UncontrolledCarousel extends Component {
         {slides}
         {controls && (
           <CarouselControl
+            data-dd-action-name="Previous image"
             direction="prev"
             directionText="Previous"
             onClickHandler={props.previous || this.previous}
@@ -100,6 +102,7 @@ class UncontrolledCarousel extends Component {
         )}
         {controls && (
           <CarouselControl
+            data-dd-action-name="Next image"
             direction="next"
             directionText="Next"
             onClickHandler={props.next || this.next}

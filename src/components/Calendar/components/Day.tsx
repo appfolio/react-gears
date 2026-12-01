@@ -32,6 +32,7 @@ const Day: FC<DayProps> = ({ day, dateFormat, locale, onClick, ...props }) => {
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <td
       className={classNames}
+      data-dd-action-name="Pick date"
       onClick={disabled ? undefined : onClick}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
       role="button"

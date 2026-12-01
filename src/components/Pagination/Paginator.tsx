@@ -17,25 +17,49 @@ type LinkProps = {
 
 // TODO: Consolidate these and move them to their own file (as a single component)
 const FirstPageLink: FC<LinkProps> = ({ disabled, page, onClick }) => (
-  <ShortcutLink name="first" page={page} disabled={disabled} onClick={onClick}>
+  <ShortcutLink
+    name="first"
+    actionName="First page"
+    page={page}
+    disabled={disabled}
+    onClick={onClick}
+  >
     <Icon name="angle-double-left" />
   </ShortcutLink>
 );
 
 const PrevPageLink: FC<LinkProps> = ({ disabled, page, onClick }) => (
-  <ShortcutLink name="previous" page={page} disabled={disabled} onClick={onClick}>
+  <ShortcutLink
+    name="previous"
+    actionName="Previous page"
+    page={page}
+    disabled={disabled}
+    onClick={onClick}
+  >
     <Icon name="angle-left" />
   </ShortcutLink>
 );
 
 const NextPageLink: FC<LinkProps> = ({ disabled, page, onClick }) => (
-  <ShortcutLink name="next" page={page} disabled={disabled} onClick={onClick}>
+  <ShortcutLink
+    name="next"
+    actionName="Next page"
+    page={page}
+    disabled={disabled}
+    onClick={onClick}
+  >
     <Icon name="angle-right" />
   </ShortcutLink>
 );
 
 const LastPageLink: FC<LinkProps> = ({ disabled, page, onClick }) => (
-  <ShortcutLink name="last" page={page} disabled={disabled} onClick={onClick}>
+  <ShortcutLink
+    name="last"
+    actionName="Last page"
+    page={page}
+    disabled={disabled}
+    onClick={onClick}
+  >
     <Icon name="angle-double-right" />
   </ShortcutLink>
 );

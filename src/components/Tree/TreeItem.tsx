@@ -65,6 +65,7 @@ function TreeItem<T>({
         <Button
           color="link"
           className="rg-treeitem-expand py-0 px-0"
+          data-dd-action-name="Toggle tree item"
           data-testid="react-gears-treeitem-button"
           onClick={() => updateOption(option, { expanded: !option.expanded })}
         >
@@ -75,6 +76,7 @@ function TreeItem<T>({
         <Input
           checked={option.selected}
           className={classnames('rg-treeitem-checkbox', 'position-relative')}
+          data-dd-action-name="Select tree item"
           id={checkboxId}
           innerRef={selectAllRef}
           onChange={(e) => {

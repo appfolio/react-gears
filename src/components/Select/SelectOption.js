@@ -71,6 +71,7 @@ export default class SelectOption extends React.Component {
       <DropdownItem
         tag="div" // Eliminates invalid nesting of anchors within a button (default tag)
         className={className}
+        data-dd-action-name="Select option"
         onMouseDown={this.blockEvent}
         onClick={this.handleDisabledOptionClick}
         disabled
@@ -80,6 +81,7 @@ export default class SelectOption extends React.Component {
     ) : (
       <DropdownItem
         className={className}
+        data-dd-action-name="Select option"
         style={option.style}
         role="option"
         onMouseDown={this.handleMouseDown}

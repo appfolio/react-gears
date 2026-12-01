@@ -27,6 +27,45 @@ function getInputByType<T extends InputTypes>(type: T) {
   ) as PropOrDefault<typeof gearsInputs, T, typeof Input>;
 }
 
+// RUM action names: "<Label> field <effect>", from what a click on the input does.
+const MAX_ACTION_NAME_LENGTH = 48;
+const effectsByInputType: Record<string, string> = {
+  checkbox: 'toggles',
+  date: 'opens calendar',
+  email: 'focuses',
+  file: 'opens file picker',
+  number: 'focuses',
+  password: 'focuses',
+  radio: 'selects',
+  search: 'focuses',
+  select: 'opens options',
+  tel: 'focuses',
+  text: 'focuses',
+  textarea: 'focuses',
+  url: 'focuses',
+};
+// Matched by displayName so FormRow does not have to import (and bundle) these components.
+const effectsByComponentName: Record<string, string> = {
+  Combobox: 'opens options',
+  CreditCardNumber: 'focuses',
+  CurrencyInput: 'focuses',
+  DateInput: 'opens calendar',
+  MonthInput: 'opens calendar',
+  Select: 'opens options',
+};
+
+function deriveActionName(label: React.ReactNode, type: unknown) {
+  if (typeof label !== 'string' || !label.trim()) {
+    return undefined;
+  }
+  const effect =
+    typeof type === 'string'
+      ? effectsByInputType[type]
+      : effectsByComponentName[(type as { displayName?: string })?.displayName ?? ''];
+  const name = effect && `${label.trim()} field ${effect}`;
+  return name && name.length <= MAX_ACTION_NAME_LENGTH ? name : undefined;
+}
+
 function parseFeedback(feedback: unknown) {
   return feedback && typeof feedback === 'object'
     ? ([undefined, { error: feedback }] as const)
@@ -39,6 +78,8 @@ type InputComp<T extends TypeProp> = T extends InputTypes
   : T;
 
 type BaseFormRowProps = {
+  /** RUM action name for the input; defaults to "<label> field <effect>" for string labels. */
+  actionName?: string;
   className?: string;
   children?: React.ReactNode;
   feedback?: any;
@@ -62,6 +103,7 @@ type FormRowProps<T extends TypeProp> = Omit<
   BaseFormRowProps & { type?: T };
 
 function FormRow<T extends TypeProp>({
+  actionName,
   children,
   feedback = '',
   hint = '',
@@ -114,6 +156,7 @@ function FormRow<T extends TypeProp>({
       width={width}
     >
       <InputComponent
+        data-dd-action-name={actionName ?? deriveActionName(label, type)}
         id={id}
         size={size}
         aria-required={required}

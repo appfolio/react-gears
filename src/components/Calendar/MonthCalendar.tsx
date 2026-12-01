@@ -42,6 +42,7 @@ const MonthCalendar: FC<MonthCalendarProps> = ({
           <Nav pills className="d-block p-1 m-0" style={{ columnCount: 2, columnGap: 0 }}>
             {getMonths(date).map((monthYear) => (
               <NavLabel
+                actionName="Pick month"
                 selected={date.getMonth() === monthYear.getMonth()}
                 label={format(monthYear, monthFormat)}
                 key={monthYear.toString()}
@@ -56,6 +57,7 @@ const MonthCalendar: FC<MonthCalendarProps> = ({
           <Nav pills className="d-block p-1 m-0" style={{ columnCount: 2, columnGap: 0 }}>
             {getPreviousYears(date, centerYearSelection).map((monthYear) => (
               <NavLabel
+                actionName="Pick year"
                 selected={date.getFullYear() === monthYear.getFullYear()}
                 label={format(monthYear, yearFormat)}
                 key={monthYear.toString()}

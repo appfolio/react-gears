@@ -1,4 +1,5 @@
 import assert from 'assert';
+import { render } from '@testing-library/react';
 import addDays from 'date-fns/add_days';
 import addMonths from 'date-fns/add_months';
 import addWeeks from 'date-fns/add_weeks';
@@ -10,6 +11,7 @@ import startOfToday from 'date-fns/start_of_today';
 import { mount } from 'enzyme';
 import React from 'react';
 import sinon from 'sinon';
+import { actionNameFor, clickablesIn } from '../../tooling/actionNames';
 import Button from '../Button/Button';
 import Icon from '../Icon/Icon';
 import DateInput from './DateInput';
@@ -634,5 +636,40 @@ describe('<DateInput />', () => {
       assert.strictEqual('Previous Month', prevMonthLabel.text());
       assert.strictEqual('visually-hidden', prevMonthLabel.prop('className'));
     });
+  });
+});
+
+describe('<DateInput /> RUM action names', () => {
+  const byTestId = (container, id) => container.querySelector(`[data-testid="${id}"]`);
+
+  it('names the picker controls by what they do', () => {
+    const { container } = render(<DateInput />);
+    const name = (id) => actionNameFor(byTestId(container, id));
+
+    // The toggle opens or closes the picker; names are taken before the click, so stay state-free.
+    expect(name('react-gears-dateinput-inputgroup-button')).toBe('Toggle date picker');
+    expect(name('react-gears-dateinput-dropdownmenu-button-prev-year')).toBe('Previous year');
+    expect(name('react-gears-dateinput-dropdownmenu-button-prev-month')).toBe('Previous month');
+    expect(name('react-gears-dateinput-dropdownmenu-button-next-month')).toBe('Next month');
+    expect(name('react-gears-dateinput-dropdownmenu-button-next-year')).toBe('Next year');
+    expect(name('react-gears-dateinput-footer-button-today')).toBe('Pick today');
+    expect(name('react-gears-dateinput-footer-button-clear')).toBe('Clear date');
+  });
+
+  it('names every clickable except the input, which has no label to name it from', () => {
+    const { container } = render(<DateInput />);
+    const input = byTestId(container, 'react-gears-dateinput-inputgroup-input');
+
+    expect(actionNameFor(input)).toBe(null);
+    clickablesIn(container)
+      .filter((el) => el !== input)
+      .forEach((el) => expect(actionNameFor(el)).not.toBe(null));
+  });
+
+  it('puts a caller-supplied name on the input', () => {
+    const { container } = render(<DateInput data-dd-action-name="Due date field opens calendar" />);
+    const input = byTestId(container, 'react-gears-dateinput-inputgroup-input');
+
+    expect(actionNameFor(input)).toBe('Due date field opens calendar');
   });
 });

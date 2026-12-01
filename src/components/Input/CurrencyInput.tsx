@@ -86,7 +86,12 @@ const CurrencyInput: FC<Props> = ({
       size={size}
       className={className}
     >
-      <InputGroupText data-testid="react-gears-currencyinput-inputgrouptext">$</InputGroupText>
+      <InputGroupText
+        data-dd-action-name="Currency symbol"
+        data-testid="react-gears-currencyinput-inputgrouptext"
+      >
+        $
+      </InputGroupText>
       <IMaskInput {...maskedProps} />
     </InputGroup>
   );

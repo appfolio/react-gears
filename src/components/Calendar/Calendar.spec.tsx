@@ -9,8 +9,10 @@ import startOfMonth from 'date-fns/start_of_month';
 import startOfWeek from 'date-fns/start_of_week';
 import subDays from 'date-fns/sub_days';
 import React from 'react';
+import { actionNameFor, actionNamesIn } from '../../tooling/actionNames';
 import Calendar from './Calendar';
 import { DayInfo } from './Calendar.types';
+import Day from './components/Day';
 
 describe('<Calendar />', () => {
   it('renders correctly', () => {
@@ -156,5 +158,48 @@ describe('<Calendar />', () => {
         expect(queryByText(name)).not.toBe(null);
       });
     });
+  });
+});
+
+describe('<Calendar /> RUM action names', () => {
+  // Day cells would otherwise be named by the day number, which varies.
+  it('names every day cell "Pick date"', () => {
+    const { container } = render(<Calendar date={new Date(2026, 10, 30)} />);
+    const days = Array.from(container.querySelectorAll('td[role="button"]'));
+
+    expect(days.length).toBeGreaterThan(27);
+    days.forEach((day) => expect(actionNameFor(day)).toBe('Pick date'));
+  });
+
+  it('does not name the calendar table, which holds every day', () => {
+    const { container } = render(<Calendar />);
+
+    expect(container.querySelector('table')!.hasAttribute('data-dd-action-name')).toBe(false);
+  });
+
+  it('lets a caller of Day pick a more specific name', () => {
+    const day: DayInfo = {
+      date: new Date(2026, 10, 30),
+      enabled: true,
+      sameMonth: true,
+      selected: false,
+      visible: true,
+    } as DayInfo;
+    const { container } = render(
+      <table>
+        <tbody>
+          <tr>
+            <Day
+              day={day}
+              dateFormat="D"
+              onClick={() => {}}
+              data-dd-action-name="Pick move-in date"
+            />
+          </tr>
+        </tbody>
+      </table>
+    );
+
+    expect(actionNamesIn(container)).toEqual(['Pick move-in date']);
   });
 });

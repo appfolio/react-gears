@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import sinon from 'sinon';
 import { assertAccessible } from '../../tooling/a11yHelpers';
+import { actionNameFor, expectNoNameContains } from '../../tooling/actionNames';
 import Combobox from './Combobox';
 
 const OPTIONS = [
@@ -584,5 +585,64 @@ describe('<Combobox />', () => {
       });
       expect(removeOptionButtonInvalid).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('<Combobox /> RUM action names', () => {
+  afterEach(cleanup);
+
+  // Option labels are customer data, and the chips' aria-labels carry option values.
+  const CUSTOMER_OPTIONS = [
+    { label: 'Leslie Knope', value: 'tenant-1001' },
+    { label: '123 Main St', value: 'property-2002' },
+    { label: 'Ann Perkins', value: 'tenant-1003' },
+  ];
+
+  it('names options, selection chips, clear all and the menu toggle', () => {
+    render(<Combobox multi options={CUSTOMER_OPTIONS} value={['tenant-1001', 'property-2002']} />);
+
+    const options = screen.getAllByTestId('react-gears-combobox-dropdownitem-options');
+    expect(options.length).toBeGreaterThan(0);
+    options.forEach((option) => expect(actionNameFor(option)).toBe('Select option'));
+    expect(actionNameFor(screen.getByLabelText('Remove option: "tenant-1001"'))).toBe(
+      'Remove selection'
+    );
+    expect(actionNameFor(screen.getByLabelText('Remove option: "property-2002"'))).toBe(
+      'Remove selection'
+    );
+    expect(actionNameFor(screen.getByLabelText('Remove all selected options'))).toBe(
+      'Remove all selections'
+    );
+    expect(actionNameFor(screen.getByTestId('react-gears-combobox-button'))).toBe(
+      'Toggle options menu'
+    );
+  });
+
+  it('names the create item without the typed text', () => {
+    render(<Combobox options={CUSTOMER_OPTIONS} onCreate={(label) => label} />);
+    fireEvent.change(screen.getByTestId('react-gears-combobox-input'), {
+      target: { value: 'Ron Swanson' },
+    });
+
+    expect(
+      actionNameFor(screen.getByTestId('react-gears-combobox-dropdownitem-create-new-option'))
+    ).toBe('Create option');
+    expectNoNameContains(['Ron Swanson']);
+  });
+
+  it('never uses an option label or value as a name', () => {
+    render(<Combobox multi options={CUSTOMER_OPTIONS} value={['tenant-1001']} />);
+
+    expectNoNameContains(['Leslie Knope', '123 Main St', 'Ann Perkins', 'tenant-', 'property-']);
+  });
+
+  it('puts a caller-supplied name on the input', () => {
+    render(
+      <Combobox options={CUSTOMER_OPTIONS} data-dd-action-name="Tenant field opens options" />
+    );
+
+    expect(actionNameFor(screen.getByTestId('react-gears-combobox-input'))).toBe(
+      'Tenant field opens options'
+    );
   });
 });

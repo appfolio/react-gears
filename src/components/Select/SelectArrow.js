@@ -9,7 +9,11 @@ import Icon from '../Icon/Icon';
 
 const SelectArrow = ({ isOpen, render }) => (
   <>
-    {render ? render() : <Icon name={`caret-${isOpen ? 'up' : 'down'}`} />}
+    {render ? (
+      render()
+    ) : (
+      <Icon data-dd-action-name="Toggle options menu" name={`caret-${isOpen ? 'up' : 'down'}`} />
+    )}
     <style jsx global>
       {`
         .Select {

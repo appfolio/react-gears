@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import { mount, shallow } from 'enzyme';
 import React from 'react';
 import sinon from 'sinon';
+import { actionNameFor, expectNoNameContains } from '../../tooling/actionNames';
 import Button from '../Button/Button';
 import List from './List';
 import ListItem from './ListItem';
@@ -579,5 +580,21 @@ describe('<List />', () => {
     const wrapper = mount(<List items={items} header={header} />);
 
     assert.strictEqual(wrapper.find('.custom-header').parent().hasClass('w-100'), true);
+  });
+});
+
+describe('<ListItem /> RUM action names', () => {
+  // The screen-reader text is "Expand <id>" / "Select <id>", and ids can be record ids.
+  it('names the expand button and the select input without the item id', () => {
+    const { container } = render(
+      <ListItem id="123 Main St" item="Leslie Knope" select="checkbox" onExpand={() => 'Details'}>
+        {(item) => item}
+      </ListItem>
+    );
+
+    expect(actionNameFor(container.querySelector('button'))).toBe('Toggle item');
+    expect(actionNameFor(container.querySelector('input'))).toBe('Select item');
+    expect(actionNameFor(container.querySelector('.list-group-item'))).toBe(null);
+    expectNoNameContains(['Leslie Knope', '123 Main St'], container);
   });
 });

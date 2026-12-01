@@ -273,6 +273,7 @@ function Combobox<T>({
         <DropdownItem
           disabled={option.disabled}
           className={`${isOptionVisible(option) ? '' : 'visually-hidden'}`}
+          data-dd-action-name="Select option"
           data-testid="react-gears-combobox-dropdownitem-options"
           key={key}
           id={`option-${key}`}
@@ -316,6 +317,7 @@ function Combobox<T>({
       return (
         <DropdownItem
           active={noMatches}
+          data-dd-action-name="Create option"
           data-testid="react-gears-combobox-dropdownitem-create-new-option"
           disabled={!isValidNewOption(inputValue)}
           onMouseDown={(ev) => {
@@ -366,6 +368,7 @@ function Combobox<T>({
                 key={key}
                 color=""
                 className="btn-sm p-0 me-1"
+                data-dd-action-name="Remove selection"
                 onClick={() => removeOption(o)}
                 aria-label={`Remove option: ${key}`}
               >
@@ -379,6 +382,7 @@ function Combobox<T>({
             key="clear-all"
             color=""
             className="btn-sm p-0 me-1 text-secondary"
+            data-dd-action-name="Remove all selections"
             onClick={() => onChange([])}
             aria-label="Remove all selected options"
           >
@@ -447,6 +451,7 @@ function Combobox<T>({
             />
             <Button
               className="px-2"
+              data-dd-action-name="Toggle options menu"
               data-testid="react-gears-combobox-button"
               disabled={disabled}
               active={open}
