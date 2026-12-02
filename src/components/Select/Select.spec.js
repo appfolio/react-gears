@@ -280,6 +280,46 @@ describe('<Select /> RUM action names', () => {
     expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(expected);
   });
 
+  // The placeholder is used as given, so callers with customer text pass a fixed name.
+  it('keeps customer text in a placeholder out of the name when the caller passes one', () => {
+    const { container } = render(
+      <Select
+        options={CUSTOMER_OPTIONS}
+        placeholder="Search Leslie Knope..."
+        data-dd-action-name="Tenant field opens options"
+      />
+    );
+
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(
+      'Tenant field opens options'
+    );
+    expectNoNameContains(['Leslie Knope'], container);
+  });
+
+  it.each([
+    ['Vendor \t\t', 'Vendor field opens options'],
+    ['Vendor. . .', 'Vendor field opens options'],
+    ['Vendor\u2026', 'Vendor field opens options'],
+    ['  Vendor  ', 'Vendor field opens options'],
+    ['...', 'Select field opens options'],
+  ])('trims trailing dots and whitespace from placeholder %p', (placeholder, expected) => {
+    const { container } = render(<Select options={CUSTOMER_OPTIONS} placeholder={placeholder} />);
+
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(expected);
+  });
+
+  it('names a placeholder full of tabs quickly', () => {
+    const start = Date.now();
+    const { container } = render(
+      <Select options={CUSTOMER_OPTIONS} placeholder={`${'\t'.repeat(50000)}x`} />
+    );
+
+    expect(actionNameFor(container.querySelector('.Select-input input'))).toBe(
+      'x field opens options'
+    );
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it('names the input of a non-searchable Select', () => {
     const { container } = render(<Select options={CUSTOMER_OPTIONS} searchable={false} />);
 

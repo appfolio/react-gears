@@ -14,12 +14,23 @@ const getSelectArrow = (isOpen, arrowRenderer) => (
 const DEFAULT_ACTION_NAME = 'Select field opens options';
 const MAX_ACTION_NAME_LENGTH = 48;
 
+const TRAILING_CHAR = /[.\u2026\s]/;
+
+// Drops trailing dots, ellipses, and whitespace one character at a time (linear, no backtracking).
+function trimTrailingEllipsis(text) {
+  let end = text.length;
+  while (end > 0 && TRAILING_CHAR.test(text[end - 1])) {
+    end -= 1;
+  }
+  return text.slice(0, end);
+}
+
 // Without a name, RUM falls back to the field's text, which includes the selected values.
 function defaultActionName(placeholder) {
   if (typeof placeholder !== 'string' || placeholder === ReactSelect.defaultProps.placeholder) {
     return DEFAULT_ACTION_NAME;
   }
-  const label = placeholder.replace(/[.\u2026\s]+$/, '').trim();
+  const label = trimTrailingEllipsis(placeholder).trim();
   const name = `${label} field opens options`;
   return label && name.length <= MAX_ACTION_NAME_LENGTH ? name : DEFAULT_ACTION_NAME;
 }
@@ -33,6 +44,12 @@ const getCloseButton = () => (
   />
 );
 
+/**
+ * RUM action name: the input is named "<placeholder> field opens options" when the placeholder
+ * is a short string, else "Select field opens options". The placeholder is used as given, so a
+ * caller whose placeholder can hold customer text (e.g. `Search ${propertyName}...`) must pass
+ * its own fixed `data-dd-action-name` (or `inputProps['data-dd-action-name']`).
+ */
 const Select = ({
   arrowRenderer,
   className,

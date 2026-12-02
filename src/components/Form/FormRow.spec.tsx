@@ -274,6 +274,16 @@ describe('<FormRow /> RUM action names', () => {
     expect(container.querySelector('[actionname]')).toBe(null);
   });
 
+  // The label is used as given, so callers with customer text pass a fixed name.
+  it('keeps a customer label out of the name when the caller passes actionName', () => {
+    const { container } = renderDom(
+      <FormRow label="Leslie Knope" actionName="Custom field focuses" />
+    );
+
+    expect(inputNames(container)).toEqual(['Custom field focuses']);
+    expect(container.innerHTML).not.toMatch(/data-dd-action-name="[^"]*Leslie/);
+  });
+
   it('never replaces a data-dd-action-name the caller passed', () => {
     const { container } = renderDom(
       <FormRow
