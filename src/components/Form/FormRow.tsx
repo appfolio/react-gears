@@ -78,7 +78,11 @@ type InputComp<T extends TypeProp> = T extends InputTypes
   : T;
 
 type BaseFormRowProps = {
-  /** RUM action name for the input; defaults to "<label> field <effect>" for string labels. */
+  /**
+   * RUM action name for the input; defaults to "<label> field <effect>" for string labels.
+   * The label is used as given, so a caller whose label can hold customer text (a property,
+   * person, or custom field name) must pass its own fixed `actionName` or `data-dd-action-name`.
+   */
   actionName?: string;
   className?: string;
   children?: React.ReactNode;
