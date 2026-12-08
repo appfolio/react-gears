@@ -1,1 +1,5 @@
 * @appfolio/platform-front-end
+
+# Keep last: CODEOWNERS is last-match-wins. PatchPal approves Dependabot PRs.
+/package.json @patchpal @appfolio/platform-front-end
+/yarn.lock @patchpal @appfolio/platform-front-end
