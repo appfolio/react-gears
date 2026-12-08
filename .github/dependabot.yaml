@@ -1,6 +1,11 @@
 ---
 version: 2
 registries:
+  public-npm-packages:
+    type: npm-registry
+    url: https://appfolio.jfrog.io/artifactory/api/npm/appfolio-react-gears-npm/
+    jfrog-oidc-provider-name: appfolio-github-oidc
+    audience: jfrog-appfolio
   npm-github:
     type: npm-registry
     url: https://npm.pkg.github.com
@@ -10,6 +15,54 @@ updates:
   directory: "/"
   schedule:
     interval: daily
+  # 0, not omitted: Dependabot's 3-day default becomes a package-manager
+  # minimum release age that fails update jobs. JFrog's quarantine is the gate.
+  cooldown:
+    default-days: 0
   pull-request-branch-name:
     separator: "-"
   registries: "*"
+  open-pull-requests-limit: 20
+  commit-message:
+    prefix: "chore"
+  labels:
+  - "dependencies"
+  - "team:boyz2dev"
+  # allow, not ignore: allow's update-types skips security updates, so a fix
+  # that needs a major still gets a PR. Majors go through a separate process.
+  # No dependency-type: npm's 'all' skips transitive deps, the default doesn't.
+  allow:
+  - dependency-name: "*"
+    update-types:
+    - "version-update:semver-minor"
+    - "version-update:semver-patch"
+  groups:
+    react:
+      patterns:
+      - "react"
+      - "react-dom"
+      - "@types/react"
+      - "@types/react-dom"
+    storybook:
+      patterns:
+      - "@storybook/*"
+      - "storybook"
+      - "@chromatic-com/*"
+    babel:
+      patterns:
+      - "@babel/*"
+    jest:
+      patterns:
+      - "jest"
+      - "jest-environment-jsdom"
+      - "@jest/*"
+      - "@types/jest"
+    testing-library:
+      patterns:
+      - "@testing-library/*"
+    typescript-eslint:
+      patterns:
+      - "@typescript-eslint/*"
+    fortawesome:
+      patterns:
+      - "@fortawesome/*"
