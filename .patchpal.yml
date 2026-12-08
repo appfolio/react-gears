@@ -1,0 +1,14 @@
+enable: true
+delay: 1
+# "23:59", not "24:00": PatchPal only accepts hours 0-23, and the end is exclusive.
+schedule:
+  - days:
+      - Monday
+      - Tuesday
+      - Wednesday
+      - Thursday
+      - Friday
+    times:
+      - start: '0:00'
+        end: '23:59'
+    timezone: America/Los_Angeles
