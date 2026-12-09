@@ -1,5 +1,19 @@
 # Change Log
 
+## [8.20.0](https://github.com/appfolio/react-gears/compare/v8.19.8...v8.20.0) (2026-12-09)
+
+
+### Features
+
+* **rum:** add fixed Datadog RUM action names to shared controls ([3762c18](https://github.com/appfolio/react-gears/commit/3762c18456c6f2daca5d7cd73563e60e55fff732))
+* **rum:** name Select's single value and unlabeled input ([c8d16cc](https://github.com/appfolio/react-gears/commit/c8d16cc97bdd61c4b456875c0b3c8606cdcd0ef1))
+* **rum:** share one Select name between input and single value ([6554343](https://github.com/appfolio/react-gears/commit/655434317de5d432055b1588c53349ccb06b7b3c))
+
+
+### Bug Fixes
+
+* **select:** trim placeholder in linear time and document fixed names ([084c244](https://github.com/appfolio/react-gears/commit/084c2449373f26df8340af677718e470d9f4adcf))
+
 ## [8.19.8](https://github.com/appfolio/react-gears/compare/v8.19.7...v8.19.8) (2026-11-02)
 
 
