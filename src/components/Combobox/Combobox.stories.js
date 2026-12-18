@@ -118,6 +118,16 @@ export const Multi = {
   },
 };
 
+export const LockedOptions = {
+  render: function Render(args) {
+    const [value, setValue] = useState(['AK', 'CA']);
+    const lockedOptions = options.map((option) =>
+      option.value === 'CA' ? { ...option, locked: true } : option
+    );
+    return <Combobox multi onChange={setValue} options={lockedOptions} value={value} {...args} />;
+  },
+};
+
 export const Grouped = {
   args: {
     multi: false,
