@@ -18,6 +18,8 @@ type Option<T> = {
   label: string;
   value: T;
   disabled?: boolean;
+  // With `multi`, a selected locked option cannot be removed by the user.
+  locked?: boolean;
 };
 
 type OptionGroup<T> = {
@@ -101,6 +103,10 @@ function Combobox<T>({
         : options.find((option) => equal(option.value, value)),
     [value, options, multi]
   );
+  const lockedValues = multi
+    ? (selected as Option<T>[]).filter((o) => o.locked).map((o) => o.value)
+    : [];
+  const isLockedValue = (v: T) => lockedValues.some((locked) => equal(locked, v));
   const noMatches = visibleOptions.length === 0;
   const cursorAtStart = () =>
     inputElement?.current?.selectionStart === 0 && inputElement?.current?.selectionEnd === 0;
@@ -248,8 +254,13 @@ function Combobox<T>({
       (cursorAtStart() || (allSelected && isDisplayingSelected))
     ) {
       if (multi) {
+        const lastRemovable = value.map(isLockedValue).lastIndexOf(false);
         const newValue = [...value];
-        newValue.pop();
+        if (lastRemovable > -1) {
+          newValue.splice(lastRemovable, 1);
+        } else if (newValue.length > 0) {
+          return;
+        }
         onChange(newValue);
         return;
       }
@@ -363,6 +374,16 @@ function Combobox<T>({
         <div className="d-flex flex-wrap mb-2">
           {(selected as Option<T>[]).map((o: Option<T>) => {
             const key = JSON.stringify(o.value);
+            if (o.locked) {
+              return (
+                <span key={key} className="btn btn-sm p-0 me-1 pe-none">
+                  <Badge style={{ textTransform: 'none' }} className="p-2">
+                    {o.label} <Icon name="lock" />
+                    <span className="visually-hidden">(locked)</span>
+                  </Badge>
+                </span>
+              );
+            }
             return (
               <Button
                 key={key}
@@ -378,16 +399,18 @@ function Combobox<T>({
               </Button>
             );
           })}
-          <Button
-            key="clear-all"
-            color=""
-            className="btn-sm p-0 me-1 text-secondary"
-            data-dd-action-name="Remove all selections"
-            onClick={() => onChange([])}
-            aria-label="Remove all selected options"
-          >
-            <Icon name="close" />
-          </Button>
+          {lockedValues.length < (selected as Option<T>[]).length && (
+            <Button
+              key="clear-all"
+              color=""
+              className="btn-sm p-0 me-1 text-secondary"
+              data-dd-action-name="Remove all selections"
+              onClick={() => onChange(lockedValues)}
+              aria-label="Remove all selected options"
+            >
+              <Icon name="close" />
+            </Button>
+          )}
         </div>
       )}
       <Dropdown
