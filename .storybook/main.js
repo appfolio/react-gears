@@ -7,7 +7,6 @@ module.exports = {
 
   addons: [
     '@storybook/addon-webpack5-compiler-babel',
-    '@chromatic-com/storybook',
     {
       name: '@storybook/addon-a11y',
       options: {

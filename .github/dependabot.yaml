@@ -47,7 +47,6 @@ updates:
       patterns:
       - "@storybook/*"
       - "storybook"
-      - "@chromatic-com/*"
     babel:
       patterns:
       - "@babel/*"
