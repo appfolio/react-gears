@@ -3219,9 +3219,9 @@ __metadata:
   linkType: hard
 
 "@types/scheduler@npm:*":
-  version: 0.16.2
-  resolution: "@types/scheduler@npm:0.16.2"
-  checksum: 10/b6b4dcfeae6deba2e06a70941860fb1435730576d3689225a421280b7742318d1548b3d22c1f66ab68e414f346a9542f29240bc955b6332c5b11e561077583bc
+  version: 0.28.0
+  resolution: "@types/scheduler@npm:0.28.0"
+  checksum: 10/32a3473fcd3d60ac8ce49984edfb730c777e88a3cdeafc07c699442aa170f585eb59a22b4ae94069446900a57aaa2468e336248af0d58dabdd4728c9736d6323
   languageName: node
   linkType: hard
 
