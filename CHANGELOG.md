@@ -1,5 +1,12 @@
 # Change Log
 
+## [8.20.1](https://github.com/appfolio/react-gears/compare/v8.20.0...v8.20.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* sanitize prerelease preid so Dependabot branch names produce valid semver ([10e3d63](https://github.com/appfolio/react-gears/commit/10e3d63b075bc28eb8ee2be371d07d22d4cfdcbf))
+
 ## [8.20.0](https://github.com/appfolio/react-gears/compare/v8.19.8...v8.20.0) (2026-12-09)
 
 
