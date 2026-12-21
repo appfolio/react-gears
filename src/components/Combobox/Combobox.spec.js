@@ -585,6 +585,76 @@ describe('<Combobox />', () => {
       });
       expect(removeOptionButtonInvalid).not.toBeInTheDocument();
     });
+
+    describe('locked options', () => {
+      const LOCKED_OPTIONS = [{ label: 'R2-D2', value: 1, locked: true }, ...OPTIONS.slice(1)];
+
+      it('should be accessible', async () => {
+        await assertAccessible(<Combobox options={LOCKED_OPTIONS} value={[1, 2]} multi />);
+      });
+
+      it('should render a locked selection without a remove button', () => {
+        render(<Combobox options={LOCKED_OPTIONS} value={[1, 2]} multi />);
+
+        const lockedChip = screen.getByText('(locked)').parentElement;
+        within(lockedChip).getByText(/r2-d2/i);
+        expect(lockedChip.closest('button')).toBeNull();
+        expect(screen.queryByLabelText('Remove option: 1')).not.toBeInTheDocument();
+        screen.getByLabelText('Remove option: 2');
+      });
+
+      it('should keep locked selections when removing all options', () => {
+        const onChange = sinon.spy();
+        render(<Combobox options={LOCKED_OPTIONS} value={[2, 1, 3]} onChange={onChange} multi />);
+
+        fireEvent.click(screen.getByLabelText('Remove all selected options'));
+
+        sinon.assert.calledOnceWithExactly(onChange, [1]);
+      });
+
+      it('should not offer to remove all options when every selection is locked', () => {
+        render(<Combobox options={LOCKED_OPTIONS} value={[1]} multi />);
+
+        expect(screen.queryByLabelText('Remove all selected options')).not.toBeInTheDocument();
+      });
+
+      it('should remove the last selection that is not locked on backspace', () => {
+        const onChange = sinon.spy();
+        render(<Combobox options={LOCKED_OPTIONS} value={[2, 3, 1]} onChange={onChange} multi />);
+
+        fireEvent.keyDown(screen.getByTestId('react-gears-combobox-input'), { key: 'Backspace' });
+
+        sinon.assert.calledOnceWithExactly(onChange, [2, 1]);
+      });
+
+      it('should not change the value on backspace when every selection is locked', () => {
+        const onChange = sinon.spy();
+        render(<Combobox options={LOCKED_OPTIONS} value={[1]} onChange={onChange} multi />);
+
+        fireEvent.keyDown(screen.getByTestId('react-gears-combobox-input'), { key: 'Backspace' });
+
+        sinon.assert.notCalled(onChange);
+      });
+
+      it('should still report an empty value on backspace when nothing is selected', () => {
+        const onChange = sinon.spy();
+        render(<Combobox options={LOCKED_OPTIONS} value={[]} onChange={onChange} multi />);
+
+        fireEvent.keyDown(screen.getByTestId('react-gears-combobox-input'), { key: 'Backspace' });
+
+        sinon.assert.calledOnceWithExactly(onChange, []);
+      });
+
+      it('should still let an unselected locked option be selected', () => {
+        const onChange = sinon.spy();
+        render(<Combobox options={LOCKED_OPTIONS} value={[2]} onChange={onChange} multi />);
+
+        fireEvent.focus(screen.getByTestId('react-gears-combobox-input'));
+        fireEvent.mouseDown(screen.getByText('R2-D2'));
+
+        sinon.assert.calledOnceWithExactly(onChange, [2, 1]);
+      });
+    });
   });
 });
 
