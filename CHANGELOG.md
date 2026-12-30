@@ -1,5 +1,12 @@
 # Change Log
 
+## [8.21.0](https://github.com/appfolio/react-gears/compare/v8.20.1...v8.21.0) (2026-12-30)
+
+
+### Features
+
+* **Combobox:** add locked options that the user cannot remove ([80793ba](https://github.com/appfolio/react-gears/commit/80793ba89ecccb29a6d73b6b045e672e3b4bad7f))
+
 ## [8.20.1](https://github.com/appfolio/react-gears/compare/v8.20.0...v8.20.1) (2026-12-21)
 
 
